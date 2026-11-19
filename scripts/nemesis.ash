@@ -2891,10 +2891,13 @@ boolean nemesisFight()
 		if ( !handling_choice() && choice_follows_fight() ) page = visit_url( "choice.php" );
 		if ( !handling_choice() && current_round() == 0 && page.contains_text( "fight.php" ) ) page = visit_url( "fight.php" );
 		fight_diag( "Nemesis, step " + i + " (" + get_property( "questG04Nemesis" ) + ")", page );
-		if ( handling_choice() ) page = run_choice( 1 );
+		// run_choice( 1 ) on its own also fights what follows with the custom combat script, which in run 108 meant
+		// plain attacks on the Spaghetti Demon before noodle_the_demon got a turn (458 damage a round, beaten in
+		// three). With false the fight comes back unplayed and this loop fights it.
+		if ( handling_choice() ) page = run_choice( 1, false );
 		else if ( current_round() > 0 )
 		{
-			if ( my_class() == $class[ Pastamancer ] && last_monster() == $monster[ Spaghetti Demon ] )
+			if ( my_class() == $class[ Pastamancer ] && ( last_monster() == $monster[ Spaghetti Demon ] || page.contains_text( "Spaghetti Demon" ) ) )
 				page = noodle_the_demon( page.contains_text( "fight.php" ) ? page : visit_url( "fight.php" ) );
 			else page = fight_through( "Nemesis, " + last_monster(), page );
 		}

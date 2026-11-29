@@ -2992,7 +2992,7 @@ boolean obtain_fed( item it, location loc )
 	return true;
 }
 
-// Once the Nemesis is beaten, the guild hands over 6000 Meat and the item that was "sent out for cleaning". Once an ascension.
+// Once the Nemesis is beaten, the guild hands over 6000 Meat. Once an ascension.
 void hand_in_at_guild()
 {
 	if ( get_property( "nemesis_guildHandIn" ) == get_property( "knownAscensions" ) ) return;

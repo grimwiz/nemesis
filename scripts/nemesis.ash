@@ -1708,7 +1708,12 @@ boolean free_turtles()
 	else if ( npc.contains_text( "the remainder of them" ) ) turtles_left = 5;
 	else if ( npc.contains_text( "swings open" ) ) turtles_left = 0;
 	else if ( npc.contains_text( "practice their backflips" ) ) turtles_left = 0;
-	else return vprint( "Something happened while parsing the NPC text, the number of turtles left to free wasn't determined.", -1 );
+	else
+	{
+		// log what the guy in the bushes said, so the missing text can be added above
+		print( "[nemesis] the NPC said: " + create_matcher( "<[^>]*>", npc ).replace_all( " " ), "blue" );
+		return vprint( "Something happened while parsing the NPC text, the number of turtles left to free wasn't determined.", -1 );
+	}
 
 	if ( turtles_left == 0 ) return vprint( "You already freed the turtles", 6 );
 	if ( available_amount( $item[ Fouet de tortue-dressage ] ) == 0 ) return vprint( "Something happened, you don't have a Fouet de tortue-dressage.", -1 );

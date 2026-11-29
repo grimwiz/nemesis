@@ -1696,13 +1696,18 @@ boolean tame_french( string page )
 	return page.contains_text( "escort it out of the compound" );
 }
 
-// Choice 439, Allow 6-8 Weeks For Delivery (a snail in the Outer Compound), has one option, "Tame it", and costs no turn.
-// KoLmafia doesn't know it, and until it's answered every page in the zone shows it.
-boolean tame_snail( string page )
+// A choice with only one option takes it. Until it's answered every page in the zone shows it, and choices KoLmafia
+// doesn't know (Allow 6-8 Weeks For Delivery, 439, in the Outer Compound) are left open.
+boolean take_only_option()
 {
-	if ( !page.contains_text( "whichchoice value=439" ) ) return false;
-	print( "[nemesis] answering Allow 6-8 Weeks For Delivery (choice 439): Tame it", "blue" );
-	visit_url( "choice.php?pwd&whichchoice=439&option=1" );
+	if ( !handling_choice() ) return false;
+	string [ int ] options = available_choice_options();
+	if ( count( options ) != 1 ) return false;
+	foreach option, text in options
+	{
+		print( "[nemesis] choice " + last_choice() + " has one option, taking it: " + text, "blue" );
+		run_choice( option );
+	}
 	return true;
 }
 
@@ -1711,7 +1716,7 @@ boolean free_turtles()
 	// visit the NPC and parse for the number of turtles left to save
 	int turtles_left;
 	string npc = visit_url( "volcanoisland.php?action=npc" );
-	if ( tame_snail( npc ) ) npc = visit_url( "volcanoisland.php?action=npc" );
+	if ( take_only_option() ) npc = visit_url( "volcanoisland.php?action=npc" );
 	matcher turtlesleft = create_matcher( "Just (\\d) more" , npc );
 	if ( turtlesleft.find() ) turtles_left = turtlesleft.group( 1 ).to_int() ;
 	else if ( npc.contains_text( "I am discovaired" ) ) turtles_left = 6;
@@ -1748,7 +1753,7 @@ boolean free_turtles()
 		cli_execute ( "mood execute" );
 		print( "" );
 		string page = visit_url( "volcanoisland.php?action=tuba" );
-		if ( tame_snail( page ) ) continue;
+		if ( take_only_option() ) continue;
 		if ( !page.contains_text( "Combat" ) )
 		{
 			// not a fight: sending a macro would do nothing and the loop would never end

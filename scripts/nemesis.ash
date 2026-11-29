@@ -2992,6 +2992,17 @@ boolean obtain_fed( item it, location loc )
 	return true;
 }
 
+// Once the Nemesis is beaten, the guild hands over 6000 Meat and the item that was "sent out for cleaning". Once an ascension.
+void hand_in_at_guild()
+{
+	if ( get_property( "nemesis_guildHandIn" ) == get_property( "knownAscensions" ) ) return;
+	int meat = my_meat();
+	visit_url( "guild.php?place=scg" );
+	visit_url( "guild.php?place=scg" );
+	set_property( "nemesis_guildHandIn", get_property( "knownAscensions" ) );
+	print( "[nemesis] handed in at the guild: " + ( my_meat() - meat ) + " Meat", "blue" );
+}
+
 // The class's Legendary Regalia tattoo. Some of its pieces are quest items lost at the next ascension, so this is
 // the only chance this run. The Pretentious Artist only gives tattoos once his own quest is done this ascension.
 boolean get_regalia_tattoo()
@@ -3046,6 +3057,7 @@ void nemesisQuest()
 	int step = get_property("nemesis_Step").to_int();
 	if ( get_property( "questG04Nemesis" ) == "finished" )
 	{
+		hand_in_at_guild();
 		get_regalia_tattoo();
 		return;
 	}
@@ -3078,12 +3090,14 @@ void nemesisQuest()
 	}
 	if ( get_property( "questG04Nemesis" ) == "finished" )	// the Lair ends with the final fight
 	{
+		hand_in_at_guild();
 		get_regalia_tattoo();
 		return;
 	}
 	if ( step == 5 ) // Nemesis Fight
 	{
 		while ( !nemesisFight() ) if ( !refuel() ) die( "Problem occured while fighting your Nemesis, exiting..." );
+		hand_in_at_guild();
 		get_regalia_tattoo();
 		return;
 	}

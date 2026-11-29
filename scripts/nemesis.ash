@@ -1696,11 +1696,22 @@ boolean tame_french( string page )
 	return page.contains_text( "escort it out of the compound" );
 }
 
+// Choice 439, Allow 6-8 Weeks For Delivery (a snail in the Outer Compound), has one option, "Tame it", and costs no turn.
+// KoLmafia doesn't know it, and until it's answered every page in the zone shows it.
+boolean tame_snail( string page )
+{
+	if ( !page.contains_text( "whichchoice value=439" ) ) return false;
+	print( "[nemesis] answering Allow 6-8 Weeks For Delivery (choice 439): Tame it", "blue" );
+	visit_url( "choice.php?pwd&whichchoice=439&option=1" );
+	return true;
+}
+
 boolean free_turtles()
 {
 	// visit the NPC and parse for the number of turtles left to save
 	int turtles_left;
 	string npc = visit_url( "volcanoisland.php?action=npc" );
+	if ( tame_snail( npc ) ) npc = visit_url( "volcanoisland.php?action=npc" );
 	matcher turtlesleft = create_matcher( "Just (\\d) more" , npc );
 	if ( turtlesleft.find() ) turtles_left = turtlesleft.group( 1 ).to_int() ;
 	else if ( npc.contains_text( "I am discovaired" ) ) turtles_left = 6;
@@ -1736,7 +1747,15 @@ boolean free_turtles()
 		if ( my_mp() < 20 && !restore_mp( 20 ) ) return vprint( "Out of MP, exiting... please configure Mafia's automatic MP restoring",-1 );
 		cli_execute ( "mood execute" );
 		print( "" );
-		boolean tamed = visit_url( "volcanoisland.php?action=tuba" ).tame_french();
+		string page = visit_url( "volcanoisland.php?action=tuba" );
+		if ( tame_snail( page ) ) continue;
+		if ( !page.contains_text( "Combat" ) )
+		{
+			// not a fight: sending a macro would do nothing and the loop would never end
+			print( "[nemesis] the Outer Compound gave no fight: " + create_matcher( "<[^>]*>", page ).replace_all( " " ), "blue" );
+			return vprint( "The Outer Compound gave something other than a fight, stopping.", -1 );
+		}
+		boolean tamed = page.tame_french();
 		if ( tamed ) turtles_left -= 1;
 		vprint( ( 6 - turtles_left ) + "/6 turtles tamed", "green", 4 );
 		if ( turtles_left == 0 ) return vprint( "Turtles freed.", 6 );

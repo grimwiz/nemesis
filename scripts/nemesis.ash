@@ -1712,6 +1712,8 @@ boolean free_turtles()
 	{
 		// log what the guy in the bushes said, so the missing text can be added above
 		print( "[nemesis] the NPC said: " + create_matcher( "<[^>]*>", npc ).replace_all( " " ), "blue" );
+		matcher buttons = create_matcher( "name=\"?whichchoice\"? value=\"?(\\d+)|name=\"?option\"? value=\"?(\\d+)|type=\"?submit\"?[^>]*value=\"([^\"]*)\"", npc );
+		while ( buttons.find() ) print( "[nemesis] choice form: " + buttons.group( 0 ), "blue" );
 		return vprint( "Something happened while parsing the NPC text, the number of turtles left to free wasn't determined.", -1 );
 	}
 

@@ -2829,6 +2829,43 @@ string noodle_the_demon( string page )
 	return page;
 }
 
+// Gorgolok, the Demonic Hellseal hides behind 6 bone shields, and a hit breaks one only if it does 101 or more after
+// the demon's damage reduction (60%, then a soft cap over 75). On autogrim (2026-12-05) plain attacks did 90-95, broke
+// none, and the demon won after 23 rounds. So each round: Lunging Thrust-Smack while you can take the biggest hit it
+// has dealt (or KoLmafia expects); otherwise heal to full with the best combat healing item held. The scroll of drastic
+// healing and Tongue of the Walrus can't be used in a fight.
+item [int] combat_heals;
+foreach it in $items[ pixel energy tank, sea gel, sew-on bandage, waterlogged scroll of healing,
+	extra-strength red potion, plaid bandage, silk bandages, red pixel potion, red potion, filthy poultice, gauze garter,
+	super deluxe mushroom, cotton bandages, cartoon heart, green pixel potion, Doc Galaktik's Ailment Ointment,
+	palm-frond fan, linen bandages, deluxe mushroom ] combat_heals[ count( combat_heals ) ] = it;	// best first
+
+string club_the_demon( string page )
+{
+	skill lts = $skill[ Lunging Thrust-Smack ];
+	int biggest = expected_damage();
+	boolean healing = false;
+	for round from 1 to 60
+	{
+		if ( page.contains_text( "WINWINWIN" ) || !page.contains_text( "fight.php" ) ) break;
+		matcher hit = create_matcher( "You lose ([\\d,]+) hit points", page );
+		while ( hit.find() ) biggest = max( biggest, hit.group( 1 ).replace_string( ",", "" ).to_int() );
+		if ( my_hp() <= biggest ) healing = true;
+		if ( my_hp() >= my_maxhp() ) healing = false;
+		item heal = $item[ none ];
+		if ( healing ) foreach i, it in combat_heals if ( heal == $item[ none ] && item_amount( it ) > 0 ) heal = it;
+		if ( heal == $item[ none ] ) healing = false;
+		string action;
+		if ( heal != $item[ none ] ) action = "useitem&whichitem=" + heal.to_int();
+		else if ( my_mp() >= mp_cost( lts ) ) action = "skill&whichskill=" + lts.to_int();
+		else action = "attack";
+		print( "[nemesis] Demonic Hellseal, round " + round + ": " + my_hp() + "/" + my_maxhp() + " HP, biggest hit " + biggest
+			+ ", " + ( heal != $item[ none ] ? "heal with " + heal : action == "attack" ? "attack (no MP for " + lts + ")" : lts.to_string() ), "blue" );
+		page = visit_url( "fight.php?action=" + action );
+	}
+	return page;
+}
+
 // Where you are in the Volcano Maze and where its goal is, read from the maze page; -1 for what it doesn't show.
 int [string] maze_spots( string page )
 {
@@ -2930,6 +2967,9 @@ boolean nemesisFight()
 		{
 			if ( my_class() == $class[ Pastamancer ] && ( last_monster() == $monster[ Spaghetti Demon ] || page.contains_text( "Spaghetti Demon" ) ) )
 				page = noodle_the_demon( page.contains_text( "fight.php" ) ? page : visit_url( "fight.php" ) );
+			else if ( my_class() == $class[ Seal Clubber ] && have_skill( $skill[ Lunging Thrust-Smack ] )
+				&& ( last_monster().to_string().contains_text( "Demonic Hellseal" ) || page.contains_text( "Demonic Hellseal" ) ) )
+				page = club_the_demon( page.contains_text( "fight.php" ) ? page : visit_url( "fight.php" ) );
 			else page = fight_through( "Nemesis, " + last_monster(), page );
 		}
 		else if ( reentries < 2 && have_effect( $effect[ Beaten Up ] ) == 0 )

@@ -2831,8 +2831,8 @@ string noodle_the_demon( string page )
 
 // Gorgolok, the Demonic Hellseal hides behind 6 bone shields, and a hit breaks one only if it does 101 or more after
 // the demon's damage reduction (60%, then a soft cap over 75). On autogrim (2026-12-05) plain attacks did 90-95, broke
-// none, and the demon won after 23 rounds. So each round: Lunging Thrust-Smack while you can take the biggest hit it
-// has dealt (or KoLmafia expects); otherwise heal to full with the best combat healing item held. The scroll of drastic
+// none, and the demon won after 23 rounds. So each round: Lunging Thrust-Smack while HP is at least two of the biggest
+// hits it has dealt (or KoLmafia expects); below that, the best combat healing item held. The scroll of drastic
 // healing and Tongue of the Walrus can't be used in a fight.
 item [int] combat_heals;
 foreach it in $items[ pixel energy tank, sea gel, sew-on bandage, waterlogged scroll of healing,
@@ -2844,17 +2844,13 @@ string club_the_demon( string page )
 {
 	skill lts = $skill[ Lunging Thrust-Smack ];
 	int biggest = expected_damage();
-	boolean healing = false;
 	for round from 1 to 60
 	{
 		if ( page.contains_text( "WINWINWIN" ) || !page.contains_text( "fight.php" ) ) break;
 		matcher hit = create_matcher( "You lose ([\\d,]+) hit points", page );
 		while ( hit.find() ) biggest = max( biggest, hit.group( 1 ).replace_string( ",", "" ).to_int() );
-		if ( my_hp() <= biggest ) healing = true;
-		if ( my_hp() >= my_maxhp() ) healing = false;
 		item heal = $item[ none ];
-		if ( healing ) foreach i, it in combat_heals if ( heal == $item[ none ] && item_amount( it ) > 0 ) heal = it;
-		if ( heal == $item[ none ] ) healing = false;
+		if ( my_hp() < 2 * biggest ) foreach i, it in combat_heals if ( heal == $item[ none ] && item_amount( it ) > 0 ) heal = it;
 		string action;
 		if ( heal != $item[ none ] ) action = "useitem&whichitem=" + heal.to_int();
 		else if ( my_mp() >= mp_cost( lts ) ) action = "skill&whichskill=" + lts.to_int();
